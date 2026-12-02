@@ -203,9 +203,11 @@ async def test_check_login_error_without_error(api: AmazonEchoApi) -> None:
 
 @pytest.mark.anyio
 async def test_login_interactive_oauth(
-    api: AmazonEchoApi, monkeypatch: pytest.MonkeyPatch
+    api: AmazonEchoApi,
+    monkeypatch: pytest.MonkeyPatch,
+    debug_logs: pytest.LogCaptureFixture,
 ) -> None:
-    """Email, password and OTP are each submitted to the page asking for them."""
+    """Submit login credentials without exposing authorization codes."""
     login = api._login
     session_request = AsyncMock(
         side_effect=[
@@ -227,6 +229,11 @@ async def test_login_interactive_oauth(
     assert password.kwargs["url"] == SIGNIN_URL
     assert password.kwargs["input_data"]["password"] == TEST_PASSWORD
     assert otp.kwargs["input_data"]["otpCode"] == "123456"
+
+    assert result["authorization_code"] not in debug_logs.text
+    assert str(AUTH_CODE_URL) not in debug_logs.text
+    assert "Login response received" in debug_logs.text
+    assert "Login authorization code extracted" in debug_logs.text
 
 
 @pytest.mark.anyio

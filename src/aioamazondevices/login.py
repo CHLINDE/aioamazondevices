@@ -350,7 +350,7 @@ class AmazonLogin:
             url=login_url,
             input_data=login_inputs,
         )
-        _LOGGER.debug("Login response url:%s", login_resp.url)
+        _LOGGER.debug("Login response received")
 
         try:
             authcode = self._extract_code_from_url(login_resp.url)
@@ -358,7 +358,7 @@ class AmazonLogin:
             # Prefer Amazon's own message (e.g. invalid OTP) when available
             self._check_login_error(login_soup)
             raise
-        _LOGGER.debug("Login extracted authcode: %s", authcode)
+        _LOGGER.debug("Login authorization code extracted")
 
         return {
             "authorization_code": authcode,
