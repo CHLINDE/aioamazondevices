@@ -74,8 +74,12 @@ async def server() -> AsyncIterator[TestServer]:
 
 
 @pytest.mark.anyio
-async def test_csrf_cookie_sent_on_next_request(api: AmazonEchoApi) -> None:
-    """A CSRF cookie set by a response is sent as a header on later requests."""
+async def test_csrf_cookie_sent_on_next_request(
+    api: AmazonEchoApi,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Send CSRF headers without exposing their values in logs."""
+    caplog.set_level("DEBUG", logger="aioamazondevices")
     received_csrf: list[str | None] = []
 
     async def handler(request: web.Request) -> web.Response:
@@ -92,6 +96,10 @@ async def test_csrf_cookie_sent_on_next_request(api: AmazonEchoApi) -> None:
         await api._http_wrapper.session_request(HTTPMethod.GET, url)
 
     assert received_csrf == [None, TEST_CSRF]
+
+    assert TEST_CSRF not in caplog.text
+    assert "CSRF cookie received" in caplog.text
+    assert "Adding CSRF header" in caplog.text
 
 
 @pytest.mark.anyio

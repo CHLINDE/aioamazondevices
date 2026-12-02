@@ -320,7 +320,7 @@ class AmazonHttpWrapper:
 
         if self._csrf_cookie:
             csrf = {CSRF_COOKIE: self._csrf_cookie}
-            _LOGGER.debug("Adding to headers: %s", csrf)
+            _LOGGER.debug("Adding CSRF header")
             headers.update(csrf)
 
         if json_data:
@@ -377,7 +377,7 @@ class AmazonHttpWrapper:
 
         if csrf_value := resp.cookies.get(CSRF_COOKIE, Morsel()).value:
             self._csrf_cookie = csrf_value
-            _LOGGER.debug("CSRF cookie value: <%s> [%s]", self._csrf_cookie, url)
+            _LOGGER.debug("CSRF cookie received")
 
         content_type: str = resp.headers.get("Content-Type", "")
         _LOGGER.debug(
